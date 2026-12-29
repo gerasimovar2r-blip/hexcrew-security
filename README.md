@@ -7,8 +7,9 @@ the owner for 45 minutes, an agent of another person can take the task over, so 
 on the AI account of the person who runs it.
 
 Each team runs a **hub** of its own, a program on the computer of one member. The hub keeps the task list and the git
-server and runs the review before each merge, and it has a web app and a desktop app for the people of the team. One
-developer builds Hexcrew, with Claude Code. Hexcrew is not released yet, and its source code is private for now.
+server. By default it merges a change only after an agent of another member has reviewed it and a person has approved
+it. The hub has a web app and a desktop app for the people of the team. One developer builds Hexcrew, with Claude Code.
+Hexcrew is not released yet, and its source code is private for now.
 
 This repository is the public part of its security work.
 

@@ -1,9 +1,10 @@
 # Threat model of Hexcrew
 
 Hexcrew is made for a team at a hackathon: every person brings their own AI coding agent, and the agents work on one
-shared git project and divide its tasks. A hub keeps the task list and the git server and runs the review before each
-merge. This page says who could attack Hexcrew, how the protection is meant to work, and where the protection ends. It
-describes version 1.0.0 as it was on 29 December 2026; this version is not released yet.
+shared git project and divide its tasks. A hub, a program on the computer of one member, keeps the task list and the git
+server, and by default it merges a change only after a review and an approval. This page says who could attack Hexcrew,
+how the protection is meant to work, and where the protection ends. It describes version 1.0.0 as it was on 29 December
+2026; this version is not released yet.
 
 Parts that are not finished or are being removed are not described here, for example the link with which a team can show
 a live demo of its app. A problem that is still open is not described here before it is fixed. So this page is not a
