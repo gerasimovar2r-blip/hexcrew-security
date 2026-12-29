@@ -1,0 +1,8 @@
+{
+  "name": "hexcrew-secret-scan",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": "^22.15.0 || >=23.8.0" },
+  "scripts": { "test": "node --test" }
+}

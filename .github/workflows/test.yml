@@ -1,0 +1,33 @@
+# Runs the scanner's tests on every push, on the three systems that Hexcrew supports: on the current code, where all of
+# them have to pass, and on the code before fix 4, where exactly 2 of the 6 have to fail.
+name: tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  secret-scan:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: The current code passes
+        run: node --test
+        working-directory: secret-scan
+      - name: The code before fix 4 fails 2 of the 6 tests
+        shell: bash
+        working-directory: secret-scan
+        run: |
+          node --test-reporter=tap secret-scan.test.js old > old.txt || true
+          cat old.txt
+          grep -q "^# pass 4" old.txt
+          grep -q "^# fail 2" old.txt
+          echo "As expected: 2 tests fail on the old code, and the other 4 pass."
