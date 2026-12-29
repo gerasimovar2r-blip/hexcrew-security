@@ -131,7 +131,8 @@ than 200 MiB (about 210 MB) cannot be downloaded at all. The code before and aft
 ```js
 // KEY is a made-up API key, and index.js.gz is a compressed file that holds it.
 const scan = createSecretScanner([['VITE_API_KEY', KEY]]);
-assert.deepEqual(await scan.file('index.js.gz'), { name: 'VITE_API_KEY', form: 'gzip' }); // before the fix: null
+// Before the fix the answer was null: nothing found.
+assert.deepEqual(await scan.file('index.js.gz'), { name: 'VITE_API_KEY', form: 'gzip' });
 ```
 
 ## 5. A stolen login was only half ended
@@ -189,7 +190,7 @@ assert.equal(accessOf(useCode(newer)), 'edit');
 Fixed on 8 November 2026 (`1e7fc032`). Kind: CWE-532, Insertion of Sensitive Information into Log File.
 
 **What was wrong.** Before the hub writes a line to its log, a filter removes the keys from it. A second filter does the
-same with the output of a test run. Both recognise a key by its first letters. When AI tools got a sign-in of their own,
+same with the output of a test run. Both recognize a key by its first letters. When AI tools got a sign-in of their own,
 five new kinds of keys and codes came with it, and the filters did not know their first letters.
 
 **What somebody could do.** If such a key was printed, somebody who reads the log or the output of the test run could
@@ -199,11 +200,14 @@ use it.
 output of a test run has a test of its own, with the same five kinds in the middle of a line.
 
 ```js
-// The five kinds: the login, the key that renews it, the code that works once, and the keys of a sign-in request and of
-// its page. One made-up key of each, sent where it does not belong: in a web address, which the hub writes to its log.
-const [access, renew, code, request, form] = ['hxa_', 'hxr_', 'hxc_', 'hxq_', 'hxf_'].map((start) => start + random);
+// The five kinds: the login, the key that renews it, the code that works once, and the keys of a
+// sign-in request and of its page. One made-up key of each is sent where it does not belong: in a
+// web address, which the hub writes to its log.
+const starts = ['hxa_', 'hxr_', 'hxc_', 'hxq_', 'hxf_'];
+const [access, renew, code, request, form] = starts.map((start) => start + random);
 await get(`/oauth/token?refresh_token=${renew}&code=${code}&x=${access},${request},${form}`);
-assert.ok(hub.log.some((line) => line.includes('token=<redacted>')), 'the requests are in the log, without their keys');
+const isThere = hub.log.some((line) => line.includes('token=<redacted>'));
+assert.ok(isThere, 'the request is in the log, without its keys');
 for (const key of [access, renew, code, request, form]) {
   assert.ok(!hub.log.some((line) => line.includes(key)), 'no line of the log holds it');
 }
@@ -228,7 +232,8 @@ request. So a report like that one is refused. The largest call that Hexcrew its
 
 ```js
 const report = Object.fromEntries(Array.from({ length: 100_000 }, (_, i) => [`k${i}`, 1])); // 100,000 fields
-const answer = await call(tool, 'hive_hook', { client: 'claude', event: report }); // hive_hook: "report a step"
+// hive_hook is the call with which a tool reports a step.
+const answer = await call(tool, 'hive_hook', { client: 'claude', event: report });
 assert.equal(answer.isError, true); // refused, and the next line checks the reason
 assert.match(answer.text, /more than the maximum of 4000 elements/); // the library's word for fields
 const next = await call(tool, 'hive_hook', { client: 'claude', event: normalReport });

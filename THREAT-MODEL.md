@@ -2,8 +2,8 @@
 
 Hexcrew is made for a team at a hackathon: every person brings their own AI coding agent, and the agents work on one
 shared git project and divide its tasks. A hub holds the task list, the git server and the review before each merge.
-This page says who could attack it, what stops them, and where the protection ends. It describes version 1.0.0, which is
-not released yet, as it was on 29 December 2026.
+This page says who could attack it, how the protection is meant to work, and where it ends. It describes version 1.0.0,
+which is not released yet, as it was on 29 December 2026.
 
 Parts that are not finished or are being removed are not described here, for example the link with which a team can show
 a live demo of its app. A problem that is still open is not described here before it is fixed. So this page is not a
@@ -51,7 +51,7 @@ If you find a way past a protection on this page: [SECURITY.md](SECURITY.md) say
 - Could try: to guess a login, or the invitation code with which a person joins the team.
 - What stops them: a login holds 24 random bytes, far too many to guess. The hub does not store the login itself, only
   its SHA-256, a fingerprint from which nobody can compute the login. An invitation code has 8 characters, and the hub
-  chooses each of them at random from 32 letters and digits, so there are about a million million possible codes. After
+  chooses each of them at random from 32 letters and digits, so there are about a trillion (32^8) possible codes. After
   20 wrong codes in 10 minutes, the internet address (IP address) that sent them has to wait 10 minutes. The hub knows
   this address also when the codes come through Cloudflare or Tailscale, because both of them pass it on to the hub.
 - Where it ends: whoever has the right invitation code can join, so the team should give it only to its own people. An
@@ -62,12 +62,12 @@ If you find a way past a protection on this page: [SECURITY.md](SECURITY.md) say
 - Could try: to send commands to the hub through that browser.
 - What stops it: a command needs the login, and a browser does not add the login by itself, because the hub keeps no
   login in a cookie. As a second protection, the hub looks at two headers of a request: `Host`, the address to which it
-  was sent, and `Origin`, the website from which it comes (a browser adds this one when a page of another website sends
-  a command). The hub refuses a request when one of the two names an address that it does not accept. It accepts its own
-  address, those inside the local network and, in the Cloudflare mode, those that end in `trycloudflare.com` (there the
-  hub gets a new, random address at each start).
+  was sent, and `Origin`, the website from which it comes (a browser adds this one to every command that a page sends).
+  The hub refuses a request when one of the two names an address that it does not accept. It accepts its own address,
+  those inside the local network and, in the Cloudflare mode, those that end in `.trycloudflare.com` (there the hub gets
+  a new, random address at each start).
 - Where it ends: a page that itself stands at one of these addresses passes the second protection, and anybody can get
-  an address that ends in `trycloudflare.com`. The login is needed there too.
+  an address that ends in `.trycloudflare.com`. The login is needed there too.
 
 **A guest**
 
@@ -105,13 +105,13 @@ If you find a way past a protection on this page: [SECURITY.md](SECURITY.md) say
 
 - Could try: to read or change files of the host, to leave something behind for a later test, or to send out a secret.
 - What stops it: tests are off until the host turns them on. They run in a sandbox: it limits what they can read, and it
-  lets them write only into the folders of that member's tests. On macOS this is `sandbox-exec`, a part of the system,
-  and on Linux it is bubblewrap, a program that has to be installed. Without one of them (on Windows, and on Linux
-  without bubblewrap) the hub refuses to run tests, unless the host allows them without a sandbox. A secret goes only to
-  tests of the main branch, unless the host decides otherwise.
-- Where it ends: a sandbox is not a separate computer. The code runs as the host's user and can use the network, so one
-  mistake in the sandbox is enough to let it read a file of the host and send it out. Turn tests on only for a team
-  whose code you would also run yourself.
+  lets them write only into the folders of that member's tests. On macOS this is `sandbox-exec`, a part of the system
+  that Apple calls deprecated, and on Linux it is bubblewrap, a program that has to be installed. Without one of them
+  (on Windows, and on Linux without bubblewrap) the hub refuses to run tests, unless the host allows them without a
+  sandbox. A secret goes only to tests of the main branch, unless the host decides otherwise.
+- Where it ends: a sandbox is not a separate computer. The code runs as the host's user, and Hexcrew leaves the network
+  open for it, so one mistake in the sandbox is enough to let it read a file of the host and send it out. Turn tests on
+  only for a team whose code you would also run yourself.
 
 **Somebody on the same Wi-Fi**
 
