@@ -1,9 +1,9 @@
 # Threat model of Hexcrew
 
 Hexcrew is made for a team at a hackathon: every person brings their own AI coding agent, and the agents work on one
-shared git project and divide its tasks. A hub holds the task list, the git server and the review before each merge.
-This page says who could attack it, how the protection is meant to work, and where it ends. It describes version 1.0.0,
-which is not released yet, as it was on 29 December 2026.
+shared git project and divide its tasks. A hub keeps the task list and the git server and runs the review before each
+merge. This page says who could attack Hexcrew, how the protection is meant to work, and where the protection ends. It
+describes version 1.0.0 as it was on 29 December 2026; this version is not released yet.
 
 Parts that are not finished or are being removed are not described here, for example the link with which a team can show
 a live demo of its app. A problem that is still open is not described here before it is fixed. So this page is not a
@@ -26,7 +26,7 @@ If you find a way past a protection on this page: [SECURITY.md](SECURITY.md) say
 - **Login**: a long random key that tells the hub who is asking. It is not a password that somebody thinks up: the hub
   makes it, and the app, the AI tool or the copy of the project keeps it. People, AI tools and copies of the project
   each have logins of their own. The login of a copy is only for git and for reporting what the AI tools in that copy
-  do; it does not open the app.
+  do; it gives no access to the app.
 - **Main branch**: the version of the code that the team has agreed on.
 - **Review**: before a change gets into the main branch, the AI tool of another member checks it, and then a person who
   did not make it approves it. Both steps are on from the start, and an admin can switch them off. (In a team of one
@@ -61,13 +61,14 @@ If you find a way past a protection on this page: [SECURITY.md](SECURITY.md) say
 
 - Could try: to send commands to the hub through that browser.
 - What stops it: a command needs the login, and a browser does not add the login by itself, because the hub keeps no
-  login in a cookie. As a second protection, the hub looks at two headers of a request: `Host`, the address to which it
-  was sent, and `Origin`, the website from which it comes (a browser adds this one to every command that a page sends).
-  The hub refuses a request when one of the two names an address that it does not accept. It accepts its own address,
-  those inside the local network and, in the Cloudflare mode, those that end in `.trycloudflare.com` (there the hub gets
-  a new, random address at each start).
-- Where it ends: a page that itself stands at one of these addresses passes the second protection, and anybody can get
-  an address that ends in `.trycloudflare.com`. The login is needed there too.
+  login in a cookie. As a second protection, the hub looks at two headers of a request: `Host`, the host name that the
+  browser asked for, and `Origin`, the website whose page sent the request. (A browser adds `Origin` to every request of
+  a page that is not a plain GET or HEAD.) The hub refuses a command when one of the two names an address that it does
+  not accept. It accepts its own address, those inside the local network and, in the Cloudflare mode, those that end in
+  `.trycloudflare.com` (there the hub gets a new, random address at each start).
+- Where it ends: a request without `Origin`, such as one from a command-line tool, passes the second protection. So does
+  a page that is itself at one of these addresses, and anybody can get an address that ends in `.trycloudflare.com`. The
+  login is needed there too.
 
 **A guest**
 
@@ -94,8 +95,8 @@ If you find a way past a protection on this page: [SECURITY.md](SECURITY.md) say
 - Could try: to change something outside its task, or to get past the review.
 - What stops it: the hub gives a tool only the rights of the login that it uses. With its own login it cannot change the
   settings of its owner or of the team. With the login of a copy of the project it cannot use the emergency push of the
-  host ([FIXED.md](FIXED.md), 3). Invisible characters that can hide an instruction (for example characters without a
-  width) are removed from what teammates write, and the text is marked as data and not as instructions.
+  host ([FIXED.md](FIXED.md), 3). Invisible characters that can hide an instruction (for example zero-width characters)
+  are removed from what teammates write, and the text is marked as data and not as instructions.
 - Where it ends: the mark only asks the AI model not to follow such a text, and a misled tool can ignore it and write
   bad code inside its own task. That is what the review is for. And a tool that searches the computer can find other
   logins there and use them; the hub cannot tell the difference. So let the AI tool ask before it runs a command, and do
@@ -104,14 +105,15 @@ If you find a way past a protection on this page: [SECURITY.md](SECURITY.md) say
 **Code of a teammate that the host's computer tests**
 
 - Could try: to read or change files of the host, to leave something behind for a later test, or to send out a secret.
-- What stops it: tests are off until the host turns them on. They run in a sandbox: it limits what they can read, and it
-  lets them write only into the folders of that member's tests. On macOS this is `sandbox-exec`, a part of the system
-  that Apple calls deprecated, and on Linux it is bubblewrap, a program that has to be installed. Without one of them
-  (on Windows, and on Linux without bubblewrap) the hub refuses to run tests, unless the host allows them without a
-  sandbox. A secret goes only to tests of the main branch, unless the host decides otherwise.
-- Where it ends: a sandbox is not a separate computer. The code runs as the host's user, and Hexcrew leaves the network
-  open for it, so one mistake in the sandbox is enough to let it read a file of the host and send it out. Turn tests on
-  only for a team whose code you would also run yourself.
+- What stops it: tests are off until the host turns them on. They run in a sandbox, which is meant to limit what they
+  can read and lets them write only into the folders of that member's tests. On macOS this is `sandbox-exec`, a part of
+  the system that Apple calls deprecated, and on Linux it is bubblewrap, a program that has to be installed. Without one
+  of them (on Windows, and on Linux without bubblewrap) the hub refuses to run tests, unless the host allows them
+  without a sandbox. A secret goes only to tests of the main branch, unless the host decides otherwise.
+- Where it ends: a sandbox is not a separate computer. The code runs as the host's user and can use the network, so it
+  can also reach other programs that listen on the host's computer. And one mistake in the sandbox is enough for the
+  code to read a file of the host and send that file out. Turn tests on only for a team whose code you would also run
+  yourself.
 
 **Somebody on the same Wi-Fi**
 
@@ -129,10 +131,11 @@ If you find a way past a protection on this page: [SECURITY.md](SECURITY.md) say
 - **The folder of the project holds logins.** Whoever can read your copy of the project can use the login of that copy,
   and the logins of the AI tools that are connected in it.
 - **A secret reaches the code that it is given to,** and that code can send it out or write it into a build file.
-  Hexcrew searches the build files for the secrets of the run ([FIXED.md](FIXED.md), 4), but it cannot find a value that
-  the code has encrypted or cut into parts, a value inside a format that it does not unpack, such as zip, jar, 7z or
-  xz, or a value in a compressed file that lies inside another one. And it does not look for a value shorter than 6
-  characters, because such a value stands in any large file by chance. Give tests only keys that you can cancel.
+  Hexcrew searches the build files for the secrets of the run ([FIXED.md](FIXED.md), 4), also for their usual encodings
+  such as base64 and hex. But it cannot find a value that the code has encrypted or cut into parts, a value inside a
+  format that it does not unpack, such as zip, jar, 7z or xz, or a value in a compressed file that lies inside another
+  one. And it does not look for a value shorter than 6 characters, because such a short value appears in any large file
+  by chance. Give tests only keys that you can cancel.
 - **The review can be bypassed on purpose.** An admin can switch it off, and in an emergency the host can push past it
   ([FIXED.md](FIXED.md), 3).
 - **Cloudflare could read the traffic.** In the mode that goes through Cloudflare, the traffic is encrypted on the way

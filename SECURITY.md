@@ -10,7 +10,7 @@ Hexcrew see the report. Please do not open a public issue about it: everybody co
 **What to write.**
 
 - What you found, and where: in which file here, or in which part of Hexcrew.
-- The steps that show it.
+- The steps to reproduce it.
 - What an attacker needs first (an invitation, a login, access to the same network) and what they gain.
 
 **What happens then.** The goal is an answer within 7 days after the report. When the problem gives somebody a login, a
@@ -21,4 +21,4 @@ problem in the meantime. If there is no fix after 90 days, you are free to publi
 
 **What is not a security problem:** the places where the protection ends by design. The lines "Where it ends" and the
 last part of [THREAT-MODEL.md](THREAT-MODEL.md) list them. A way past one of the protections in that file, for example a
-way out of the sandbox, is a problem: please report it.
+way out of the sandbox in which the tests run, is a problem: please report it.

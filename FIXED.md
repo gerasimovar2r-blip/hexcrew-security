@@ -135,32 +135,32 @@ const scan = createSecretScanner([['VITE_API_KEY', KEY]]);
 assert.deepEqual(await scan.file('index.js.gz'), { name: 'VITE_API_KEY', form: 'gzip' });
 ```
 
-## 5. A stolen login was only half ended
+## 5. A stolen login was only partly revoked
 
 Fixed on 7 November 2026 (`20ad7ae7`). Kind: CWE-1464, Improper Session Invalidation. (This number is new: version 5.0
 of the CWE list, of October 2026, split the old CWE-613 into several numbers.)
 
-**What was wrong.** An AI tool renews its login with a key that works only once (a refresh token). When a used key comes
-a second time, somebody else may have a copy of it, so the hub has to log the tool out. The hub ended only the login
-that had been renewed. The tool still stood in the list of connected tools, and the login of its own copy of the project
-still worked.
+**What was wrong.** An AI tool renews its login with a key that works only once (a refresh token). When a used key is
+presented a second time, somebody else may have a copy of it, so the hub has to log the tool out. The hub revoked only
+the login that had been renewed. The tool was still in the list of connected tools, and the login of its own copy of the
+project still worked.
 
 **What somebody could do.** Whoever had copied both logins could still fetch the code of the project with the second
 one, even after the hub had seen that a key was used twice.
 
-**The fix.** The hub does what it does when the person presses "Log out" for this tool: all the logins of the tool end,
-the one of its copy of the project too. The person sees why.
+**The fix.** The hub does what it does when the person presses "Log out" for this tool: it revokes all the logins of the
+tool, also the one of its copy of the project. The person sees why.
 
 ```js
 const second = refresh(first.refreshToken); // the tool renews its login: the first key is used now
-assert.throws(() => refresh(first.refreshToken), invalidGrant); // the used key comes again and is refused
-assert.equal(hub.whoIs(second.accessToken), null, 'the new login has ended');
+assert.throws(() => refresh(first.refreshToken), invalidGrant); // the used key is presented again and refused
+assert.equal(hub.whoIs(second.accessToken), null, 'the new login is revoked');
 assert.equal(hub.tool('dana-claude').hasToken, false, 'the tool is logged out'); // failed before the fix
 ```
 
 This test does not look at the login of the tool's copy. That was checked by hand on 29 December 2026, on both versions
-of the code: before the fix, this login still opened the project after a key was used twice, and with the fix it no
-longer does.
+of the code: before the fix, this login still gave access to the project after a key was used twice, and with the fix it
+no longer does.
 
 ## 6. An old approval gave the rights of a newer one
 
@@ -196,8 +196,8 @@ five new kinds of keys and codes came with it, and the filters did not know thei
 **What somebody could do.** If such a key was printed, somebody who reads the log or the output of the test run could
 use it.
 
-**The fix.** Both filters know the five new kinds, at any place in a line. The test below is the one for the log. The
-output of a test run has a test of its own, with the same five kinds in the middle of a line.
+**The fix.** Both filters now recognize the five new kinds, anywhere in a line. The test below is the one for the log.
+The output of a test run has a test of its own, with the same five kinds in the middle of a line.
 
 ```js
 // The five kinds: the login, the key that renews it, the code that works once, and the keys of a

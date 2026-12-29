@@ -6,9 +6,9 @@ project needs at the moment. When the owner of a task gives it back, or when the
 the owner for 45 minutes, an agent of another person can take the task over, so that the work goes on. Each agent works
 on the AI account of the person who runs it.
 
-Each team runs a **hub** of its own, a program on the computer of one member. The hub holds the task list, the git
-server and the review before each merge, and it has a web app and a desktop app for the people of the team. One
-developer builds Hexcrew, with Claude Code. It is not released yet, and its source code is private for now.
+Each team runs a **hub** of its own, a program on the computer of one member. The hub keeps the task list and the git
+server and runs the review before each merge, and it has a web app and a desktop app for the people of the team. One
+developer builds Hexcrew, with Claude Code. Hexcrew is not released yet, and its source code is private for now.
 
 This repository is the public part of its security work.
 
@@ -16,7 +16,7 @@ This repository is the public part of its security work.
 | --- | --- |
 | [THREAT-MODEL.md](THREAT-MODEL.md) | What Hexcrew protects, from whom and how, and where the protection ends |
 | [FIXED.md](FIXED.md) | Nine security problems that were found in Hexcrew's own code and fixed, each with the main lines of its test |
-| [secret-scan/](secret-scan/) | One part of Hexcrew that you can run here without the rest: it searches the files that a build made for secrets that got into them. The folder holds two versions of it: `secret-scan.js` is the current code, and `before-fix-4/secret-scan.js` is the code as it was before fix 4 |
+| [secret-scan/](secret-scan/) | One part of Hexcrew that you can run here without the rest: it searches the finished files of a build for secrets that got into them by mistake. The folder holds two versions of it: `secret-scan.js` is the current code, and `before-fix-4/secret-scan.js` is the code as it was before fix 4 |
 | [SECURITY.md](SECURITY.md) | How to report a security problem |
 
 ## See one fix for yourself
@@ -47,7 +47,8 @@ These are the steps when Hexcrew itself is built. (The review that a team has in
 [THREAT-MODEL.md](THREAT-MODEL.md) describes it.)
 
 1. **Find.** A change to sign-in, permissions, git, or the commands that Hexcrew runs gets a security review on top of
-   the normal one. An AI agent that did not write the change does it, and it only looks for a way around the protection.
+   the normal one. An AI agent that did not write the change does this review, and it only looks for a way around the
+   protection.
 2. **Confirm.** A test on the developer's own computer shows the problem: it fails on the code as it is now.
 3. **Fix.** The code changes until that test passes, and every older test still passes.
 4. **Keep.** The test stays and runs again with every later change.
